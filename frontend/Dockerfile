@@ -1,0 +1,22 @@
+# Фронтенд: Next.js, multi-stage (build → standalone runtime)
+FROM node:22-alpine AS builder
+WORKDIR /app
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-fund --no-audit
+
+COPY frontend ./
+RUN npm run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+# standalone-выход next build
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+# прокси на бэкенд через BACKEND_URL (rewrites в next.config.ts)
+ENV BACKEND_URL=http://backend:8000
+CMD ["node", "server.js"]

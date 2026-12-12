@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+langchain>=1.2
+langgraph
+langgraph-checkpoint-sqlite
+langchain-gigachat
+langchain-openai
+langfuse
+qdrant-client
+sentence-transformers
+ddgs
+requests
+python-dotenv
+pydantic
+httpx
+pytest

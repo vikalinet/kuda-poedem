@@ -1,0 +1,11 @@
+# docker-контекст — корень репо (см. docker-compose.yml)
+.git
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/node_modules
+**/.next
+.env
+**/.env
+logs
+artifacts

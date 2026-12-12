@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+node_modules/
+.next/
+qdrant_storage/
+qdrant_data/
+memory.sqlite
+artifacts/
+.pytest_cache/
