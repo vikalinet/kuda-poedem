@@ -83,6 +83,20 @@ class MetricsRunRequest(BaseModel):
     k: int = 5
 
 
+def _is_broken_history_error(exc: Exception) -> bool:
+    """Модель отвергает историю с assistant tool_call без tool-результата.
+
+    Такая история могла остаться в checkpointer, если тул упал с исключением
+    (например, таймаут веб-поиска) — GigaChat отвечает 422 INVALID_PARAMS.
+    """
+    msg = str(exc).lower()
+    return (
+        "every assistant function call must have a result" in msg
+        or "must be followed by tool messages" in msg
+        or "tool_call_id" in msg and "must be followed" in msg
+    )
+
+
 @app.post("/chat")
 def chat(req: ChatRequest):
     session_id = req.session_id or str(uuid.uuid4())
@@ -108,9 +122,23 @@ def chat(req: ChatRequest):
     n_before = len(TOOL_LOG)
     try:
         with ctx:
-            result = app.state.agent.invoke(
-                {"messages": [HumanMessage(req.message)]}, config
-            )
+            try:
+                result = app.state.agent.invoke(
+                    {"messages": [HumanMessage(req.message)]}, config
+                )
+            except Exception as e:  # noqa: BLE001
+                if not _is_broken_history_error(e):
+                    raise
+                # Повреждённая сессия (зависший tool_call в истории): очищаем
+                # thread и повторяем запрос один раз, чтобы диалог продолжился.
+                print(
+                    f"[chat] повреждена история сессии {session_id[:8]}: "
+                    f"{type(e).__name__}; сбрасываю thread и повторяю запрос"
+                )
+                app.state.agent.checkpointer.delete_thread(session_id)
+                result = app.state.agent.invoke(
+                    {"messages": [HumanMessage(req.message)]}, config
+                )
         answer = result["messages"][-1].content
     except Exception as e:  # noqa: BLE001 — чаще всего отсутствие LLM-ключа
         print(f"[chat] ошибка агента: {type(e).__name__}: {e}")
