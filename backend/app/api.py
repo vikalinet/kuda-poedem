@@ -4,11 +4,24 @@
 - POST /chat        — сообщение пользователя, ответ агента + лог вызовов тулов
 - GET  /trace       — журнал вызовов тулов (панель «выбор инструмента»)
 - GET  /metrics     — retrieval-метрики на eval-датасете
+- POST /metrics/run — метрики + выгрузка датасета и experiment в Langfuse
 - GET  /health      — статус сервиса
 """
 from __future__ import annotations
 
+import contextlib
+import os
+import sys
 import uuid
+
+# Windows-консоль по умолчанию в cp1251 — ответы агента содержат «₽», «—» и т.п.
+# Переводим stdout в UTF-8, чтобы логи не падали с UnicodeEncodeError.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
 
 from contextlib import asynccontextmanager
 
@@ -66,6 +79,10 @@ class ChatRequest(BaseModel):
     user_id: str | None = None
 
 
+class MetricsRunRequest(BaseModel):
+    k: int = 5
+
+
 @app.post("/chat")
 def chat(req: ChatRequest):
     session_id = req.session_id or str(uuid.uuid4())
@@ -73,26 +90,27 @@ def chat(req: ChatRequest):
         configurable={"thread_id": session_id},
         callbacks=get_callbacks(),
     )
-    # user_id/session_id — в трейсы Langfuse (propagate_attributes)
-    try:
-        import os
-
-        if os.environ.get("LANGFUSE_PUBLIC_KEY"):
+    # user_id/session_id — в трейсы Langfuse (propagate_attributes — контекстный менеджер)
+    ctx = contextlib.nullcontext()
+    if os.environ.get("LANGFUSE_PUBLIC_KEY"):
+        try:
             from langfuse import propagate_attributes
 
-            propagate_attributes(
+            ctx = propagate_attributes(
                 user_id=req.user_id or "demo-user",
                 session_id=session_id,
                 tags=["kuda-poedem"],
+                trace_name="kuda-poedem-chat",
             )
-    except Exception as e:  # noqa: BLE001
-        print(f"[langfuse] propagate не сработал: {e}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[langfuse] propagate не сработал: {e}")
 
     n_before = len(TOOL_LOG)
     try:
-        result = app.state.agent.invoke(
-            {"messages": [HumanMessage(req.message)]}, config
-        )
+        with ctx:
+            result = app.state.agent.invoke(
+                {"messages": [HumanMessage(req.message)]}, config
+            )
         answer = result["messages"][-1].content
     except Exception as e:  # noqa: BLE001 — чаще всего отсутствие LLM-ключа
         print(f"[chat] ошибка агента: {type(e).__name__}: {e}")
@@ -114,19 +132,55 @@ def trace():
     return {"tool_calls": TOOL_LOG}
 
 
-@app.get("/metrics")
-def metrics(k: int = 5):
+def _metrics_payload(k: int) -> dict:
     from app.eval.retrieval_eval import run_eval
 
     r = run_eval(k=k)
+    # В rows метрики названы hit@{k} / precision@{k}; фронт читает hit / precision
+    rows = [
+        {**row, "hit": row[f"hit@{k}"], "precision": row[f"precision@{k}"]}
+        for row in r["rows"]
+    ]
     return {
         "k": r["k"],
         "n_questions": r["n_questions"],
         "hit_rate": r[f"hit_rate@{k}"],
         "mrr": r["mrr"],
         "precision": r[f"precision@{k}"],
-        "rows": r["rows"],
+        "rows": rows,
     }
+
+
+@app.get("/metrics")
+def metrics(k: int = 5):
+    return _metrics_payload(k)
+
+
+@app.post("/metrics/run")
+def metrics_run(req: MetricsRunRequest | None = None):
+    """Считает метрики и выгружает датасет + experiment в Langfuse.
+
+    Без LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY возвращает метрики
+    со статусом langfuse=skipped.
+    """
+    k = (req or MetricsRunRequest()).k
+    payload = _metrics_payload(k)
+
+    from app.eval.langfuse_dataset import langfuse_enabled, run_langfuse_experiment
+
+    if not langfuse_enabled():
+        payload["langfuse"] = {
+            "status": "skipped",
+            "reason": "LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY не заданы",
+        }
+        return payload
+
+    try:
+        payload["langfuse"] = run_langfuse_experiment(k=k)
+    except Exception as e:  # noqa: BLE001 — сеть/ключи не должны ронять API
+        print(f"[langfuse] experiment не сработал: {type(e).__name__}: {e}")
+        payload["langfuse"] = {"status": "error", "error": f"{type(e).__name__}: {e}"}
+    return payload
 
 
 @app.get("/health")

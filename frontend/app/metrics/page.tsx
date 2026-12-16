@@ -11,6 +11,14 @@ type Row = {
   precision: number;
 };
 
+type LangfuseResult = {
+  status: "ok" | "skipped" | "error";
+  reason?: string;
+  error?: string;
+  experiment_url?: string | null;
+  run_metrics?: Record<string, number>;
+};
+
 type Metrics = {
   k: number;
   n_questions: number;
@@ -18,6 +26,7 @@ type Metrics = {
   mrr: number;
   precision: number;
   rows: Row[];
+  langfuse?: LangfuseResult;
 };
 
 /** Метрики векторного поиска на eval-датасете. */
@@ -31,6 +40,24 @@ export default function MetricsPage() {
     setError(null);
     try {
       const res = await fetch("/api/metrics");
+      setData(await res.json());
+    } catch {
+      setError("Бэкенд недоступен");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Выгружает датасет и запускает experiment в Langfuse (нужны ключи). */
+  async function syncLangfuse() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/metrics/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ k: data?.k ?? 5 }),
+      });
       setData(await res.json());
     } catch {
       setError("Бэкенд недоступен");
@@ -54,6 +81,14 @@ export default function MetricsPage() {
 
       {error && <p className="miss">{error}</p>}
       {busy && <p className="empty">Считаю метрики (эмбеддинг 25 вопросов)…</p>}
+
+      <p>
+        <button className="btn" onClick={syncLangfuse} disabled={busy}>
+          Выгрузить датасет и прогнать experiment в Langfuse
+        </button>
+      </p>
+
+      {data?.langfuse && <LangfuseStatus result={data.langfuse} />}
 
       {data && !busy && (
         <>
@@ -110,4 +145,24 @@ export default function MetricsPage() {
       )}
     </div>
   );
+}
+
+/** Статус выгрузки датасета и experiment в Langfuse. */
+function LangfuseStatus({ result }: { result: LangfuseResult }) {
+  if (result.status === "ok") {
+    return (
+      <p className="subtitle">
+        Langfuse: датасет и experiment отправлены.{" "}
+        {result.experiment_url ? (
+          <a href={result.experiment_url} target="_blank" rel="noreferrer">
+            открыть experiment
+          </a>
+        ) : null}
+      </p>
+    );
+  }
+  if (result.status === "skipped") {
+    return <p className="empty">Langfuse пропущен: {result.reason}</p>;
+  }
+  return <p className="miss">Langfuse: ошибка — {result.error}</p>;
 }

@@ -120,26 +120,34 @@ def weather_forecast(city: str, days: int = 3) -> str:
     """Прогноз погоды в городе на ближайшие дни (open-meteo, бесплатные
     данные). Возвращает температуру, осадки и ветер по дням. Вызывать
     перед рекомендациями активностей на улице."""
-    geo = requests.get(
-        "https://geocoding-api.open-meteo.com/v1/search",
-        params={"name": city, "count": 1, "language": "ru"},
-        timeout=10,
-    ).json()
-    if "results" not in geo:
-        _log("weather_forecast", {"city": city}, "город не найден")
-        return f"Город '{city}' не найден."
-    place = geo["results"][0]
-    forecast = requests.get(
-        "https://api.open-meteo.com/v1/forecast",
-        params={
-            "latitude": place["latitude"],
-            "longitude": place["longitude"],
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
-            "timezone": "auto",
-            "forecast_days": min(days, 7),
-        },
-        timeout=10,
-    ).json()["daily"]
+    try:
+        geo = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": city, "count": 1, "language": "ru"},
+            timeout=10,
+        ).json()
+        if "results" not in geo:
+            _log("weather_forecast", {"city": city}, "город не найден")
+            return f"Город '{city}' не найден."
+        place = geo["results"][0]
+        forecast = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": place["latitude"],
+                "longitude": place["longitude"],
+                "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
+                "timezone": "auto",
+                "forecast_days": min(days, 7),
+            },
+            timeout=10,
+        ).json()["daily"]
+    except Exception as e:  # noqa: BLE001 — не роняем ход агента из-за сети
+        print(f"[тул] weather_forecast недоступен: {type(e).__name__}: {e}")
+        _log("weather_forecast", {"city": city}, f"прогноз недоступен: {type(e).__name__}")
+        return (
+            f"Прогноз погоды сейчас недоступен ({type(e).__name__}). "
+            "Предложи идеи с оговоркой, что погоду стоит проверить."
+        )
 
     WEEKDAYS = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
     import datetime as dt
@@ -165,7 +173,15 @@ def city_web_search(query: str) -> str:
     а не идеи из базы знаний."""
     from ddgs import DDGS
 
-    results = list(DDGS().text(query, max_results=5))
+    try:
+        results = list(DDGS().text(query, max_results=5))
+    except Exception as e:  # noqa: BLE001 — сеть/таймаут поиска не должны ронять ход агента
+        print(f"[тул] city_web_search недоступен: {type(e).__name__}: {e}")
+        _log("city_web_search", {"query": query}, f"поиск недоступен: {type(e).__name__}")
+        return (
+            f"Веб-поиск сейчас недоступен ({type(e).__name__}). "
+            "Ответь по базе знаний и честно предупреди, что адреса/сайты не проверены."
+        )
     if not results:
         _log("city_web_search", {"query": query}, "ничего не найдено")
         return "Поиск не дал результатов."

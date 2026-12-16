@@ -50,14 +50,19 @@ kuda-poedem/
 │   │   ├── schemas.py        Pydantic-схемы (профиль семьи, карточки)
 │   │   ├── tools/            5 инструментов (см. таблицу)
 │   │   ├── rag/              корпус карточек, эмбеддер, Qdrant, retrieval
-│   │   ├── eval/             датасет вопросов, hit-rate@k / MRR / precision@k
-│   │   ├── api.py            /chat /trace /metrics /health
-│   │   └── tests/            смоук: тулы, RAG, метрики, API
+│   │   ├── eval/             датасет вопросов, hit-rate@k / MRR / precision@k,
+│   │   │                     выгрузка датасета + experiment в Langfuse
+│   │   ├── api.py            /chat /trace /metrics /metrics/run /health
+│   ├── scripts/
+│   │   ├── run_demo.py       прогон демо-сценария из 8 реплик → artifacts/demo_script.json
+│   │   └── export_artifacts.py  выгрузка трейсов/датасета/experiment → artifacts/
+│   └── tests/                смоук: тулы, RAG, метрики, API
 ├── frontend/                 Next.js 15 (App Router, TypeScript)
 │   └── app/
 │       ├── page.tsx          чат: панель «выбор инструмента» + чанки из Qdrant
 │       ├── trace/            журнал тул-вызовов (автообновление)
 │       └── metrics/          метрики извлечения: hit-rate / MRR / precision + таблица
+├── infra/langfuse/           локальный self-hosted Langfuse (docker-compose)
 ├── data/cards.jsonl          корпус карточек мероприятий (собственный датасет, 70 шт.)
 ├── docker-compose.yml        qdrant + backend + frontend
 ├── backend/Dockerfile, frontend/Dockerfile
@@ -84,10 +89,15 @@ kuda-poedem/
   сценарий: запрос с бюджетом/фильтрами, ответимый только через базу.
 - **Логирование чанков** — найденные карточки печатаются в чат-панели, пишутся
   в лог и в output тул-вызова в Langfuse.
-- **Метрики качества извлечения** — `backend/app/eval`: ~25 вопросов по
+- **Метрики качества извлечения** — `backend/app/eval`: 25 вопросов по
   карточкам с gold-разметкой; hit-rate@k, MRR, precision@k; страница `/metrics`
-  и REST `/api/metrics`. Датасет выгружается в Langfuse как dataset
-  (созданный датасет для тестирования векторного поиска).
+  и REST `/api/metrics`. Выгрузка датасета и experiment в Langfuse —
+  `POST /api/metrics/run` (или кнопка «Выгрузить датасет и прогнать experiment
+  в Langfuse» на странице `/metrics`): создаётся dataset `kuda-poedem-retrieval`
+  (вопрос + фильтры → gold id) и запускается experiment `retrieval-eval`
+  с item-метриками hit@k / rr / precision@k и run-метриками hit_rate@k / mrr /
+  precision@k. Без ключей `LANGFUSE_*` эндпоинт возвращает метрики со статусом
+  `langfuse: skipped`.
 - **Память диалога** — LangGraph checkpointer (`SqliteSaver`), thread на сессию:
   профиль семьи и контекст не переспрашиваются; виден между перезапусками.
 - **Трейсинг** — Langfuse (опционально, off по умолчанию): трейсы демо-сценариев
@@ -136,6 +146,37 @@ cd frontend && npm install && npm run dev
 Без ключей LLM сервис поднимается и отвечает `/health`, чат честно сообщает,
 что нужна модель; тулы погоды/поиска/RAG работают без LLM-ключа.
 
+### Langfuse: локальный трейсинг
+
+Langfuse Cloud из сети проекта недоступен (403 от AWS LB), поэтому в репозитории
+есть локальный self-hosted Langfuse (v4: postgres + clickhouse + redis + minio +
+web + worker):
+
+```bash
+docker compose -f infra/langfuse/docker-compose.yml up -d
+# UI: http://localhost:3001 (demo@kuda-poedem.local / kuda-poedem-demo)
+# в backend/.env прописать:
+#   LANGFUSE_HOST=http://localhost:3001
+#   LANGFUSE_PUBLIC_KEY=pk-lf-kuda-poedem-local-demo-key
+#   LANGFUSE_SECRET_KEY=sk-lf-kuda-poedem-local-demo-key
+```
+
+Датасет `kuda-poedem-retrieval` (25 вопросов) и experiment `retrieval-eval`
+(метрики hit@5 / MRR / precision@5) создаются в Langfuse:
+
+```bash
+curl -X POST http://localhost:8000/metrics/run -H "Content-Type: application/json" -d '{"k": 5}'
+# или кнопка «Выгрузить датасет и прогнать experiment в Langfuse» на странице /metrics
+```
+
+Демо-сценарий (8 реплик, одна сессия) и выгрузка артефактов для сдачи:
+
+```bash
+cd backend
+python scripts/run_demo.py          # → artifacts/demo_script.json
+python scripts/export_artifacts.py  # → artifacts/langfuse_*.json (трейсы, датасет, experiment)
+```
+
 ## Стек
 
 - **Backend**: Python 3.11+, FastAPI, LangChain/LangGraph (create_agent,
@@ -161,5 +202,13 @@ cd frontend && npm install && npm run dev
 - [x] Docker Compose (qdrant + backend + frontend) и Dockerfile
 - [x] Смоук-тесты: 8/8 (pytest: корпус, индекс, фильтры, калькулятор, погода,
       метрики, API, Pydantic-схемы)
-- [ ] Прогон демо-сценария из 8 реплик с ключом GigaChat
-- [ ] Выгрузка из Langfuse в artifacts/ (трейсы демо + dataset/experiment)
+- [x] Выгрузка датасета и experiment в Langfuse: `POST /api/metrics/run`
+      (кнопка на `/metrics`), dataset `kuda-poedem-retrieval`, experiment
+      `retrieval-eval`
+- [x] Прогон демо-сценария из 8 реплик с ключом GigaChat (GigaChat-3-Ultra);
+      агент сам вызывает все 5 тулов, память переживает перезапуск бэкенда
+      (трейсы и ответы — в `artifacts/`, вне git)
+- [x] Выгрузка из Langfuse в artifacts/ (трейсы демо + dataset/experiment):
+      локальный self-hosted Langfuse v4 (`infra/langfuse/`), dataset
+      `kuda-poedem-retrieval` (25 вопросов), experiment `retrieval-eval` /
+      `e5-base-k5` (hit_rate@5 = 1.0, MRR = 0.921, precision@5 = 0.448)

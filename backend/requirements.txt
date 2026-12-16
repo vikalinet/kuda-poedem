@@ -5,7 +5,7 @@ langgraph
 langgraph-checkpoint-sqlite
 langchain-gigachat
 langchain-openai
-langfuse
+langfuse>=5
 qdrant-client
 sentence-transformers
 ddgs

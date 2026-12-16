@@ -64,6 +64,22 @@ body {
   padding: 16px 20px;
 }
 
+.btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 h1 {
   font-size: 22px;
   margin: 8px 0 4px;

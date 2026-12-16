@@ -7,5 +7,9 @@ node_modules/
 qdrant_storage/
 qdrant_data/
 memory.sqlite
+memory.sqlite-shm
+memory.sqlite-wal
 artifacts/
 .pytest_cache/
+backend.log
+frontend.log
