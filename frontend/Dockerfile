@@ -15,7 +15,8 @@ RUN npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0
 
 # standalone-выход next build
 COPY --from=builder /app/.next/standalone ./
