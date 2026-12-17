@@ -18,7 +18,8 @@ export default function RootLayout({
       <body>
         <nav className="topnav">
           <Link href="/" className="brand">
-            🌤 Куда пойдём-поедем
+            <img src="/brand-mark.svg" alt="" width={28} height={28} className="brand-mark" />
+            <span>Куда пойдём-поедем</span>
           </Link>
           <div className="navlinks">
             <Link href="/">Чат</Link>

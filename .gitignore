@@ -11,5 +11,6 @@ memory.sqlite-shm
 memory.sqlite-wal
 artifacts/
 .pytest_cache/
+*.tsbuildinfo
 backend.log
 frontend.log

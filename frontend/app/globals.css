@@ -34,10 +34,19 @@ body {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-weight: 700;
   font-size: 17px;
   color: var(--ink);
   text-decoration: none;
+}
+
+.brand-mark {
+  display: block;
+  border-radius: 7px;
+  flex: none;
 }
 
 .navlinks a {

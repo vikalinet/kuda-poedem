@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — Пин-компас">
+  <rect width="128" height="128" rx="32" fill="#17324D"/>
+  <path d="M64 20c-18.5 0-33.5 14.8-33.5 33C30.5 76 64 106 64 106s33.5-30 33.5-53C97.5 34.8 82.5 20 64 20z" fill="#FFF6E5"/>
+  <path d="M64 27l8.5 17.5L90 53l-17.5 8.5L64 79l-8.5-17.5L38 53l17.5-8.5z" fill="#FF6B4A"/>
+  <circle cx="64" cy="53" r="6" fill="#FFCB45"/>
+</svg>

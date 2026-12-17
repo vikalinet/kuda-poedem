@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — монограмма К-петля">
+  <rect width="128" height="128" rx="32" fill="#0F7C8C"/>
+  <path d="M44 34v60" fill="none" stroke="#FFF6E5" stroke-width="10" stroke-linecap="round"/>
+  <path d="M88 35c-24 6-42 18-42 29s18 23 42 29" fill="none" stroke="#FFF6E5" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="88" cy="35" r="6" fill="#FFCB45"/>
+  <circle cx="88" cy="93" r="6" fill="#FF6B4A"/>
+  <circle cx="44" cy="64" r="4.5" fill="#FF6B4A"/>
+</svg>

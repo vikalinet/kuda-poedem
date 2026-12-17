@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — буква К-маршрут">
+  <rect width="128" height="128" rx="32" fill="#17324D"/>
+  <path d="M44 34v60" fill="none" stroke="#FFF6E5" stroke-width="11" stroke-linecap="round"/>
+  <path d="M84 38 48 63" fill="none" stroke="#FFCB45" stroke-width="11" stroke-linecap="round"/>
+  <path d="M52 66 88 93" fill="none" stroke="#FF6B4A" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="84" cy="38" r="5" fill="#FFF6E5"/>
+  <circle cx="88" cy="93" r="5" fill="#FFF6E5"/>
+</svg>
