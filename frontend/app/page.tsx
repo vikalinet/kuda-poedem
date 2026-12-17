@@ -50,6 +50,8 @@ export default function ChatPage() {
   }, []);
 
   useEffect(() => {
+    // Пустой чат не прокручиваем: иначе подсказки «Например» уезжают вверх.
+    if (messages.length === 0 && !busy) return;
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, busy]);
 

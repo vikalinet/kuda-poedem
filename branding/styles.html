@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стили интерфейса — Куда пойдём-поедем</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* «Море и коралл»: #9ED3E8 / #0B2545 / #FF6B4A / #1B6CA8 */
+      --sky: #9ed3e8; --navy: #0b2545; --coral: #ff6b4a; --ocean: #1b6ca8; --cream: #fff7e6;
+      --ink: #0b2545; --muted: #58758d; --bg: #f2f9fd; --card: #ffffff;
+      --border: #cfe4f0; --soft: #e8f4fb; --coral-dark: #c95235;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 36px 24px 64px; color: var(--ink); line-height: 1.45;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 300px at 12% -90px, rgba(158,211,232,.75), transparent 70%),
+        radial-gradient(700px 260px at 96% -40px, rgba(255,107,74,.09), transparent 72%),
+        var(--bg);
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--coral); }
+    h1.page { font-size: 33px; margin: 6px 0 8px; letter-spacing: -0.5px; }
+    .lead { color: var(--muted); max-width: 790px; margin: 0 0 26px; font-size: 16px; }
+    .variant { margin-bottom: 30px; }
+    .v-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .v-num { background: var(--navy); color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+    .v-head h2 { margin: 0; font-size: 20px; }
+    .v-desc { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 830px; }
+    .mock-wrap { border-radius: 22px; overflow: hidden; box-shadow: 0 18px 44px rgba(11,37,69,.13); border: 1px solid var(--border); }
+    .mock-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .mock-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; text-decoration: none; }
+    .mock-brand img { width: 28px; height: 28px; display: block; border-radius: 7px; }
+    .mock-links { display: flex; gap: 18px; font-size: 13px; align-items: center; }
+    .mock-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 760px) { .mock-grid { grid-template-columns: 1fr; } }
+    .msgs { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .bubble { padding: 9px 13px; font-size: 13px; line-height: 1.45; max-width: 88%; }
+    .bubble.user { align-self: flex-end; }
+    .bubble.bot { align-self: flex-start; }
+    .mock-input { display: flex; gap: 8px; padding-top: 11px; }
+    .mock-input .field { flex: 1; font-size: 13px; padding: 9px 12px; }
+    .mock-input .send { font-size: 13px; padding: 9px 18px; border: none; cursor: default; }
+    .tool-title { margin: 0 0 9px; font-size: 13px; font-weight: 700; }
+    .tool-name { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .tool-name::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: none; }
+    .tool-args { font: 11.5px ui-monospace, Consolas, monospace; color: var(--muted); margin: 4px 0; word-break: break-word; }
+    .chips { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 5px 8px; margin-top: 5px; }
+    .chips span:last-child { color: var(--muted); }
+
+    /* ===== 01 Ясный берег (чистый минимал + Manrope) ===== */
+    .v1 { font-family: "Manrope", "Segoe UI", Roboto, sans-serif; background: var(--bg); padding: 16px 18px 18px; }
+    .v1 .mock-top { background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 14px; padding: 10px 16px; }
+    .v1 .mock-brand { color: var(--ink); font-size: 15px; }
+    .v1 .mock-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .v1 .mock-links a:first-child { color: var(--ocean); border-bottom: 2px solid var(--sky); }
+    .v1 .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(11,37,69,.07); }
+    .v1 .panel h3 { margin: 0 0 3px; font-size: 18px; letter-spacing: -0.2px; }
+    .v1 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; }
+    .v1 .bubble.user { background: var(--navy); color: #fff; border-radius: 15px 15px 4px 15px; box-shadow: 0 4px 10px rgba(11,37,69,.18); }
+    .v1 .bubble.bot { background: var(--soft); border: 1px solid var(--border); border-left: 3px solid var(--coral); border-radius: 15px 15px 15px 4px; }
+    .v1 .mock-input { border-top: 1px solid var(--border); }
+    .v1 .field { background: #f8fcff; border: 1px solid var(--border); border-radius: 11px; color: #86a3b7; }
+    .v1 .send { background: var(--navy); color: #fff; border-radius: 11px; font-weight: 600; }
+    .v1 .tool-card { background: #f7fbfe; border: 1px solid var(--border); border-left: 3px solid var(--ocean); border-radius: 12px; padding: 10px 11px; }
+    .v1 .chips { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; }
+
+    /* ===== 02 Тёплые выходные (мягкий семейный, Nunito) ===== */
+    .v2 { font-family: "Nunito", "Segoe UI", Roboto, sans-serif; background: #f4fbff; padding: 16px 18px 18px; }
+    .v2 .mock-top { background: transparent; padding: 2px 4px 8px; border-bottom: 2px dashed var(--sky); }
+    .v2 .mock-brand { color: var(--navy); font-size: 16px; }
+    .v2 .mock-brand img { width: 30px; height: 30px; border-radius: 10px; }
+    .v2 .mock-links a { color: var(--muted); text-decoration: none; font-weight: 700; }
+    .v2 .mock-links a:first-child { color: var(--coral-dark); }
+    .v2 .panel { background: #fff; border: 2px solid #cfe8f5; border-radius: 26px; padding: 16px 18px; box-shadow: 0 10px 24px rgba(11,37,69,.08); }
+    .v2 .panel h3 { margin: 0 0 3px; font-size: 19px; color: var(--navy); }
+    .v2 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .v2 .bubble { border-radius: 20px; font-weight: 600; }
+    .v2 .bubble.user { background: linear-gradient(135deg, #ff6b4a, #d95234); color: #fff; border-bottom-right-radius: 7px; box-shadow: 0 5px 12px rgba(255,107,74,.25); }
+    .v2 .bubble.bot { background: var(--cream); color: var(--ink); border-bottom-left-radius: 7px; }
+    .v2 .mock-input { border-top: none; padding-top: 6px; }
+    .v2 .field { background: #f4fbff; border: 2px solid #cfe8f5; border-radius: 999px; color: #7f9bb0; padding-left: 15px; }
+    .v2 .send { background: var(--coral); color: #fff; border-radius: 999px; font-weight: 800; }
+    .v2 .tool-card { background: #fff9f3; border: 2px solid #f7ddd2; border-radius: 20px; padding: 11px 12px; }
+    .v2 .tool-name::before { background: var(--ocean); }
+    .v2 .chips { background: #eef7fc; border: 1px solid var(--sky); border-radius: 999px; padding: 6px 11px; }
+
+    /* ===== 03 Семейный журнал (редакционный, тёплый) ===== */
+    .v3 { font-family: Georgia, "Times New Roman", serif; background: #fffdf8; padding: 16px 18px 18px; }
+    .v3 .mock-top { background: #fffdf8; border: 1px solid #d7e3ec; border-bottom: 3px double var(--navy); padding: 9px 14px; border-radius: 4px 4px 0 0; }
+    .v3 .mock-brand { color: var(--navy); font-size: 16px; }
+    .v3 .mock-brand img { border-radius: 5px; }
+    .v3 .mock-links { font-family: "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; font-weight: 700; }
+    .v3 .mock-links a { color: var(--muted); text-decoration: none; }
+    .v3 .mock-links a:first-child { color: var(--coral-dark); }
+    .v3 .panel { background: #fffdf8; border: 1px solid #d7e3ec; border-radius: 8px; padding: 15px 17px; box-shadow: 4px 4px 0 rgba(158,211,232,.65); }
+    .v3 .panel h3 { margin: 0 0 4px; font-size: 20px; color: var(--navy); font-weight: 700; letter-spacing: -.2px; }
+    .v3 .panel .sub { margin: 0; color: var(--muted); font: 12px "Segoe UI", sans-serif; }
+    .v3 .bubble { font-family: "Segoe UI", sans-serif; border-radius: 5px; }
+    .v3 .bubble.user { background: var(--navy); color: #fff; border-left: 4px solid var(--coral); }
+    .v3 .bubble.bot { background: #f5f9fc; border: 1px solid #d7e3ec; border-left: 4px solid var(--ocean); }
+    .v3 .mock-input { border-top: 1px dashed #b8d4e6; }
+    .v3 .field { background: #fff; border: 1px solid #b8d4e6; border-radius: 5px; color: #90a8b9; font-family: "Segoe UI", sans-serif; }
+    .v3 .send { background: var(--coral); color: #fff; border-radius: 5px; font-family: "Segoe UI", sans-serif; font-weight: 700; letter-spacing: .02em; }
+    .v3 .tool-card { background: #fffdf8; border: 1px solid #d7e3ec; border-left: 4px solid var(--navy); border-radius: 6px; padding: 10px 11px; }
+    .v3 .tool-title, .v3 .tool-name { font-family: "Segoe UI", sans-serif; }
+    .v3 .chips { background: #f5f9fc; border: 1px dashed #b8d4e6; border-radius: 4px; font-family: "Segoe UI", sans-serif; }
+
+    /* ===== 04 Морской бриз (воздушный, стеклянный) ===== */
+    .v4 { font-family: "Manrope", "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg, #e9f6fc 0%, #ffffff 55%, #fff7f2 100%); padding: 16px 18px 18px; }
+    .v4 .mock-top { padding: 4px 2px 8px; }
+    .v4 .mock-brand { color: var(--navy); font-size: 15px; }
+    .v4 .mock-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .v4 .mock-links a:first-child { background: rgba(255,255,255,.75); color: var(--ocean); border-radius: 999px; padding: 5px 12px; box-shadow: 0 4px 12px rgba(27,108,168,.10); }
+    .v4 .panel { background: rgba(255,255,255,.78); border: 1px solid rgba(158,211,232,.75); border-radius: 24px; padding: 16px 18px; box-shadow: 0 18px 40px rgba(27,108,168,.10); backdrop-filter: blur(6px); }
+    .v4 .panel h3 { margin: 0 0 3px; font-size: 18px; font-weight: 600; letter-spacing: -.3px; }
+    .v4 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; }
+    .v4 .bubble { border-radius: 18px 18px 18px 6px; box-shadow: 0 6px 16px rgba(27,108,168,.08); }
+    .v4 .bubble.user { background: var(--ocean); color: #fff; }
+    .v4 .bubble.bot { background: #fff; border: 1px solid var(--border); color: var(--ink); }
+    .v4 .mock-input { border-top: 1px solid rgba(158,211,232,.45); }
+    .v4 .field { background: #fff; border: 1px solid var(--border); border-radius: 999px; color: #89a4b8; padding-left: 15px; }
+    .v4 .send { background: var(--navy); color: #fff; border-radius: 999px; font-weight: 600; }
+    .v4 .tool-card { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 11px 12px; box-shadow: 0 10px 26px rgba(27,108,168,.08); }
+    .v4 .chips { background: #f4fafe; border: none; border-radius: 10px; }
+
+    /* ===== 05 Пикник-стикер (яркий, контурный, живой) ===== */
+    .v5 { font-family: "Nunito", "Segoe UI", Roboto, sans-serif; background: var(--cream); padding: 16px 18px 18px; }
+    .v5 .mock-top { background: var(--navy); border: 2px solid var(--navy); border-radius: 16px; padding: 10px 14px; box-shadow: 4px 4px 0 var(--sky); }
+    .v5 .mock-brand { color: #fff; font-size: 15px; font-weight: 900; }
+    .v5 .mock-links a { color: #c4d9e8; text-decoration: none; font-weight: 800; }
+    .v5 .mock-links a:first-child { background: var(--coral); color: #fff; border-radius: 999px; padding: 4px 11px; }
+    .v5 .panel { background: #fff; border: 2px solid var(--navy); border-radius: 22px; padding: 15px 17px; box-shadow: 5px 5px 0 var(--coral); }
+    .v5 .panel h3 { margin: 0 0 3px; font-size: 19px; font-weight: 900; color: var(--navy); }
+    .v5 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .v5 .bubble { border: 2px solid var(--navy); font-weight: 700; }
+    /* Мягкий персиковый пузырь с тёмным текстом вместо белого на насыщенном
+       оранжевом — спокойнее для глаз, без жёсткой смещённой тени. */
+    .v5 .bubble.user { background: #ffd9ce; color: var(--navy); border-radius: 16px 16px 6px 16px; box-shadow: 2px 2px 0 rgba(11,37,69,.14); font-weight: 800; }
+    .v5 .bubble.bot { background: #d6eef7; color: var(--navy); border-radius: 16px 16px 16px 6px; }
+    .v5 .mock-input { border-top: 2px dashed #c3d9e6; }
+    .v5 .field { background: #fff; border: 2px solid var(--navy); border-radius: 14px; color: #7f97a9; font-weight: 700; }
+    .v5 .send { background: var(--ocean); color: #fff; border: 2px solid var(--navy); border-radius: 14px; box-shadow: 3px 3px 0 var(--navy); font-weight: 900; }
+    .v5 .tool-card { background: #fff; border: 2px solid var(--navy); border-radius: 18px; padding: 11px 12px; box-shadow: 4px 4px 0 var(--sky); }
+    .v5 .chips { background: var(--cream); border: 1.5px solid var(--navy); border-radius: 9px; font-weight: 700; }
+
+    /* ===== 06 Ночной маяк (контрастный тёмный постер) ===== */
+    .v6 { font-family: "Manrope", "Segoe UI", Roboto, sans-serif; background: var(--navy); padding: 16px 18px 20px; }
+    .v6 .mock-top { background: transparent; border-bottom: 1px solid rgba(255,255,255,.16); padding: 5px 2px 10px; }
+    .v6 .mock-brand { color: #fff; font-size: 15px; }
+    .v6 .mock-links a { color: #b7d2e5; text-decoration: none; font-weight: 600; }
+    .v6 .mock-links a:first-child { color: var(--coral); }
+    .v6 .panel { background: var(--cream); border: none; border-radius: 14px; padding: 15px 17px; box-shadow: 0 18px 42px rgba(0,0,0,.28); }
+    .v6 .panel h3 { margin: 0 0 3px; font-size: 19px; color: var(--navy); font-weight: 800; }
+    .v6 .panel .sub { margin: 0; color: #6c7e8f; font-size: 12px; }
+    .v6 .bubble { border-radius: 12px; }
+    .v6 .bubble.user { background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
+    .v6 .bubble.bot { background: #fff; border: 1px solid #dbe7ef; border-left: 3px solid var(--coral); border-bottom-left-radius: 4px; }
+    .v6 .mock-input { border-top: 1px solid #e3e6e3; }
+    .v6 .field { background: #fff; border: 1px solid var(--border); border-radius: 10px; color: #8aa3b5; }
+    .v6 .send { background: var(--coral); color: var(--navy); border-radius: 10px; font-weight: 800; }
+    .v6 .tool-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 11px 12px; color: #eef7fc; }
+    .v6 .tool-title { color: #fff; }
+    .v6 .tool-name { color: #fff; }
+    .v6 .tool-args { color: #b7d2e5; }
+    .v6 .chips { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; color: #eef7fc; }
+    .v6 .chips span:last-child { color: #b7d2e5; }
+
+    /* ===== 07 Лагуна (прохладный минимализм, тонкие линии) ===== */
+    .v7 { font-family: "Manrope", "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg, #e3f5fb 0%, #f2fbff 60%, #ffffff 100%); padding: 16px 18px 18px; }
+    .v7 .mock-top { background: #fff; border: 1px solid #bcdbea; border-radius: 12px; padding: 9px 15px; }
+    .v7 .mock-brand { color: var(--navy); font-size: 15px; letter-spacing: -.2px; }
+    .v7 .mock-links { text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; font-weight: 800; gap: 20px; }
+    .v7 .mock-links a { color: var(--muted); text-decoration: none; }
+    .v7 .mock-links a:first-child { color: var(--ocean); border-bottom: 2px solid var(--ocean); padding-bottom: 2px; }
+    .v7 .panel { background: #fff; border: 1px solid #bcdbea; border-radius: 12px; padding: 15px 17px; box-shadow: 0 4px 16px rgba(27,108,168,.06); }
+    .v7 .panel h3 { margin: 0 0 3px; font-size: 18px; letter-spacing: -.3px; font-weight: 700; color: var(--navy); }
+    .v7 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; }
+    .v7 .bubble { border-radius: 12px; font-weight: 600; }
+    .v7 .bubble.user { background: var(--ocean); color: #fff; border-radius: 12px 12px 3px 12px; }
+    .v7 .bubble.bot { background: #fff; color: var(--ink); border: 1px solid #bcdbea; border-left: 3px solid var(--coral); border-radius: 12px 12px 12px 3px; }
+    .v7 .mock-input { border-top: 1px solid #d5eaf3; }
+    .v7 .field { background: #f7fcff; border: 1px solid #bcdbea; border-radius: 10px; color: #86a3b7; }
+    .v7 .send { background: var(--coral); color: var(--navy); border-radius: 10px; font-weight: 800; }
+    .v7 .tool-card { background: #fff; border: 1px solid #bcdbea; border-radius: 12px; padding: 11px 12px; box-shadow: 0 4px 16px rgba(27,108,168,.06); }
+    .v7 .chips { background: #eff8fc; border: none; border-radius: 8px; }
+
+    /* ===== 08 Закат на набережной (тёплый градиент, мягкие линии) ===== */
+    .v8 { font-family: "Manrope", "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg, #fff3e6 0%, #ffe8e2 52%, #e8f4fb 100%); padding: 16px 18px 18px; }
+    .v8 .mock-top { background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 10px 16px; box-shadow: 0 8px 24px rgba(201,82,53,.06); }
+    .v8 .mock-brand { color: var(--navy); font-size: 15px; }
+    .v8 .mock-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .v8 .mock-links a:first-child { color: var(--coral-dark); border-bottom: 2px solid var(--coral); padding-bottom: 2px; }
+    .v8 .panel { background: rgba(255,255,255,.92); border: 1px solid #f3c9bb; border-radius: 18px; padding: 16px 18px; box-shadow: 0 12px 30px rgba(201,82,53,.10); }
+    .v8 .panel h3 { margin: 0 0 3px; font-size: 19px; font-weight: 700; letter-spacing: -.2px; color: var(--navy); }
+    .v8 .panel .sub { margin: 0; color: var(--muted); font-size: 12px; }
+    .v8 .bubble { border-radius: 18px; font-weight: 600; }
+    .v8 .bubble.user { background: #ffe0d5; color: var(--ink); border: 1px solid #f2b4a2; border-radius: 18px 18px 6px 18px; }
+    .v8 .bubble.bot { background: #e8f4fb; color: var(--ink); border: 1px solid #bfdcec; border-radius: 18px 18px 18px 6px; }
+    .v8 .mock-input { border-top: 1px solid #f3d9cf; }
+    .v8 .field { background: #fff; border: 1px solid #f0c8ba; border-radius: 999px; color: #a08a86; padding-left: 15px; }
+    .v8 .send { background: var(--navy); color: #fff; border-radius: 999px; font-weight: 700; }
+    .v8 .tool-card { background: #fff; border: 1px solid #f3c9bb; border-radius: 18px; padding: 11px 12px; box-shadow: 0 10px 24px rgba(201,82,53,.08); }
+    .v8 .chips { background: #fff3ed; border: 1px solid #f7d5ca; border-radius: 10px; }
+
+    .footnote { margin-top: 22px; padding: 15px 18px; border-radius: 16px; background: var(--navy); color: #e9f1f8; font-size: 14px; }
+    .footnote b { color: #ffb38a; }
+    code { font-family: Consolas, monospace; font-size: 12px; background: rgba(255,255,255,.12); padding: 1px 5px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Брендинг · стили интерфейса · палитра «Море и коралл»</div>
+  <h1 class="page">Восемь стилей в палитре «Море и коралл»</h1>
+  <p class="lead">Палитра: небесно-голубой, тёмно-синий, коралл и океанский синий. <b>05 «Пикник-стикер»</b> обновлён — пузырь пользователя теперь мягкий персиковый с тёмным текстом и лёгкой тенью. Добавлены ещё два направления: <b>07 «Лагуна»</b> и <b>08 «Закат на набережной»</b>. Выберите номер — можно смешать детали.</p>
+
+  <!-- 01 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">01</span><h2>Ясный берег</h2></div>
+    <p class="v-desc"><b>Чистый минимал</b> (текущий стиль на проде, перекрашенный): Manrope, умеренные радиусы 12–16 px, белые карточки, тёмно-синие кнопки, шалфейно-голубые акценты. Строго и универсально.</p>
+    <div class="mock-wrap v1">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:14px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">02</span><h2>Тёплые выходные</h2></div>
+    <p class="v-desc"><b>Мягкий семейный</b>: крупные радиусы 20–26 px, пузыри-пилюли, коралловый градиент пользователя, кремовые ответы, Nunito. Дружелюбно и эмоционально.</p>
+    <div class="mock-wrap v2">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:10px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">03</span><h2>Семейный журнал</h2></div>
+    <p class="v-desc"><b>Редакционный</b>: заголовки с засечками, кремовые карточки, тонкие линии, пунктирные разделители, терракотовый акцент и лёгкая смещённая тень. Как воскресный семейный гид.</p>
+    <div class="mock-wrap v3">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:14px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">04</span><h2>Морской бриз</h2><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#1b6ca8;background:#e8f4fb;border-radius:999px;padding:4px 9px">новый</span></div>
+    <p class="v-desc"><b>Воздушный и лёгкий</b>: полупрозрачные «стеклянные» карточки на градиенте неба, тёмно-синие пилюли-кнопки, океанский синий в сообщениях пользователя, мягкие тени. Похоже на современное travel-приложение.</p>
+    <div class="mock-wrap v4">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:10px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">05</span><h2>Пикник-стикер</h2><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#1b6ca8;background:#e8f4fb;border-radius:999px;padding:4px 9px">новый</span></div>
+    <p class="v-desc"><b>Самый игривый</b>: кремовый фон, толстые тёмно-синие контуры, смещённые тени как у стикеров, кремовые ответы и синие кнопки, Nunito 800. <b>Обновлено:</b> сообщение пользователя — мягкий персиковый пузырь с тёмным текстом и лёгкой тенью, без резкого белого на оранжевом.</p>
+    <div class="mock-wrap v5">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:14px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">06</span><h2>Ночной маяк</h2><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#1b6ca8;background:#e8f4fb;border-radius:999px;padding:4px 9px">новый</span></div>
+    <p class="v-desc"><b>Контрастный постер</b>: тёмно-синий фон-обложка, кремовая карточка чата, коралловая кнопка с тёмным текстом, строгие формы 10–14 px, Manrope. Запоминается и отлично смотрится в тёмной теме.</p>
+    <div class="mock-wrap v6">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:12px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">07</span><h2>Лагуна</h2><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#1b6ca8;background:#e8f4fb;border-radius:999px;padding:4px 9px">новый</span></div>
+    <p class="v-desc"><b>Прохладный минимализм с бирюзой</b>: тонкие голубые линии вместо тяжёлых рамок, белые карточки с мягкой тенью, коралловая кнопка с тёмным текстом, заглавные вкладки. Спокойный и «технологичный».</p>
+    <div class="mock-wrap v7">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:12px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="variant">
+    <div class="v-head"><span class="v-num">08</span><h2>Закат на набережной</h2><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#1b6ca8;background:#e8f4fb;border-radius:999px;padding:4px 9px">новый</span></div>
+    <p class="v-desc"><b>Тёплый вечерний градиент</b>: персиково-голубой фон, полупрозрачная шапка, карточки с тонким коралловым контуром и мягкой тенью, персиковый пузырь пользователя с тёмным текстом, круглые поля. Уютно и романтично.</p>
+    <div class="mock-wrap v8">
+      <div class="mock-top"><span class="mock-brand"><img src="icon-1-sea.svg" alt="">Куда пойдём-поедем</span><nav class="mock-links"><a href="#">Чат</a><a href="#">Лог тулов</a><a href="#">Метрики</a></nav></div>
+      <div class="mock-grid" style="margin-top:12px">
+        <div class="panel">
+          <h3>Планировщик выходных</h3><p class="sub">Расскажите про семью — агент подберёт идеи с ценами, погодой и бюджетом.</p>
+          <div class="msgs"><div class="bubble user">Мы из Екатеринбурга, Мише 8, Лене 5. Что делать в субботу?</div><div class="bubble bot">В субботу холодно (−11…−7 °C), лучше в помещении: домашний музей динозавров (0 ₽) и Музей естествознания (1600 ₽ на семью).</div></div>
+          <div class="mock-input"><div class="field">Сообщение для агента…</div><button class="send">Отправить</button></div>
+        </div>
+        <div class="tool-card"><div class="tool-title">🛠 Выбор инструментов</div><div class="tool-name">weekend_ideas_search</div><div class="tool-args">{"query": "суббота, динозавры"}</div><div class="chips"><span>#7 Домашний музей динозавров</span><span>0.87</span></div><div class="chips"><span>#18 Музей естествознания</span><span>0.84</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footnote">
+    <b>Что дальше:</b> сейчас на проде применён <b>15 «Нео-море»</b> (см. <code>branding/styles-more.html</code>). Скажите другой номер или микс — переключу.
+  </div>
+</div>
+</body>
+</html>
