@@ -9,3 +9,8 @@
 **/.env
 logs
 artifacts
+branding
+beget
+infra
+*.log
+*.tsbuildinfo
