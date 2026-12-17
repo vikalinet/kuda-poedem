@@ -166,15 +166,71 @@ def weather_forecast(city: str, days: int = 3) -> str:
     return text
 
 
-@tool
-def city_web_search(query: str) -> str:
-    """Поиск реальных мест и мероприятий в интернете (DuckDuckGo). Вызывать,
-    когда нужны конкретные адреса, сайты и расписание в городе пользователя,
-    а не идеи из базы знаний."""
+def _search_web(query: str, max_results: int = 5) -> tuple[list[dict], str]:
+    """Нестабильный веб-поиск без API-ключей: перебираем бэкенды ddgs, затем OSM.
+
+    На серверных IP часть движков ddgs периодически отвечает «No results found»,
+    поэтому одного вызова недостаточно — пробуем bing, google, yandex и auto,
+    а в крайнем случае — OpenStreetMap Nominatim (реальные места и адреса).
+    """
     from ddgs import DDGS
 
+    errors: list[str] = []
+    attempts: list[tuple[str, dict]] = [
+        ("bing", {"backend": "bing"}),
+        ("google", {"backend": "google"}),
+        ("yandex", {"backend": "yandex"}),
+        ("auto", {}),
+    ]
+    for label, kwargs in attempts:
+        try:
+            results = list(DDGS().text(query, max_results=max_results, **kwargs))
+            if results:
+                return results, label
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{label}: {type(e).__name__}: {str(e)[:80]}")
+
+    # Запасной источник: OpenStreetMap Nominatim (без ключа, с обязательным UA).
     try:
-        results = list(DDGS().text(query, max_results=5))
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": query,
+                "format": "jsonv2",
+                "limit": max_results,
+                "accept-language": "ru",
+            },
+            headers={"User-Agent": "kuda-poedem/1.0 (family weekend planner)"},
+            timeout=8,
+        )
+        if resp.ok:
+            items = []
+            for p in (resp.json() or [])[:max_results]:
+                display = p.get("display_name") or p.get("name") or ""
+                osm_type = p.get("osm_type", "node")
+                osm_id = p.get("osm_id", "")
+                items.append(
+                    {
+                        "title": display.split(",")[0] or display,
+                        "body": display,
+                        "href": f"https://www.openstreetmap.org/{osm_type}/{osm_id}",
+                    }
+                )
+            if items:
+                return items, "openstreetmap"
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"openstreetmap: {type(e).__name__}: {str(e)[:80]}")
+
+    raise RuntimeError("; ".join(errors) or "нет результатов")
+
+
+@tool
+def city_web_search(query: str) -> str:
+    """Поиск реальных мест и мероприятий в интернете (DuckDuckGo/Google/Bing). Вызывать,
+    когда нужны конкретные адреса, сайты и расписание в городе пользователя,
+    а не идеи из базы знаний."""
+    try:
+        results, source = _search_web(query)
     except Exception as e:  # noqa: BLE001 — сеть/таймаут поиска не должны ронять ход агента
         print(f"[тул] city_web_search недоступен: {type(e).__name__}: {e}")
         _log("city_web_search", {"query": query}, f"поиск недоступен: {type(e).__name__}")
@@ -185,9 +241,11 @@ def city_web_search(query: str) -> str:
     if not results:
         _log("city_web_search", {"query": query}, "ничего не найдено")
         return "Поиск не дал результатов."
+    print(f"[тул] city_web_search: источник {source}, результатов {len(results)}")
 
     text = "\n---\n".join(
-        f"{r['title']}\n{r['body']}\n{r['href']}" for r in results
+        f"{r.get('title', '')}\n{r.get('body', '')}\n{r.get('href', '')}"
+        for r in results
     )
     _log("city_web_search", {"query": query}, text[:2000])
     return "Результаты веб-поиска:\n" + text
