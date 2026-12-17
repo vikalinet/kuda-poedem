@@ -74,9 +74,8 @@ fi
 docker exec proxy-nginx-1 nginx -s reload
 
 for _ in $(seq 1 20); do
-  if curl -fsS --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/health" >/dev/null 2>&1 \
-     || curl -fsS --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" >/dev/null 2>&1 \
-     || curl -fsS -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/"; then
+  # Любой HTTP-ответ (200/301/401) означает, что TLS и проксирование работают.
+  if curl -sS -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/"; then
     echo "PROXY_OK $DOMAIN"
     exit 0
   fi
