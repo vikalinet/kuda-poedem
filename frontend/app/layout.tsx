@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Куда поедем? — планировщик семейных выходных",
+  title: "Куда пойдём-поедем — планировщик семейных выходных",
   description:
     "LLM-агент, который подскажет, чем заняться с детьми в выходные: идеи, погода, бюджет.",
 };
@@ -18,7 +18,7 @@ export default function RootLayout({
       <body>
         <nav className="topnav">
           <Link href="/" className="brand">
-            🌤 Куда поедем?
+            🌤 Куда пойдём-поедем
           </Link>
           <div className="navlinks">
             <Link href="/">Чат</Link>
