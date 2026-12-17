@@ -13,7 +13,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-CARDS_PATH = Path(__file__).resolve().parents[3] / "data" / "cards.jsonl"
+_HERE = Path(__file__).resolve()
+# В репозитории: <root>/backend/app/rag/cards.py → parents[3]/data/cards.jsonl.
+# В Docker-образе: /srv/app/rag/cards.py → /srv/data/cards.jsonl (parents[2]).
+CARDS_PATH = _HERE.parents[3] / "data" / "cards.jsonl"
+if not CARDS_PATH.exists():
+    CARDS_PATH = _HERE.parents[2] / "data" / "cards.jsonl"
 
 Card = dict
 
