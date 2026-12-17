@@ -78,6 +78,16 @@ kuda-poedem/
 `frontend/public/brand-mark.svg` (знак в шапке); остальные концепты и палитры —
 черновики в `branding/`.
 
+## Прод на Beget
+
+- Приложение: **https://poidem-poedem.kalinet.tech**
+- Langfuse: **https://langfuse.kalinet.tech** (закрыт basic-auth; UI — вход Langfuse)
+- Стек: `beget/docker-compose.yml` (app + Langfuse v4, наружу только общий
+  `proxy-nginx` через `proxy-net`), nginx-блоки в `beget/nginx/`,
+  установка в прокси — `beget/bootstrap-proxy.sh`; подробности в `beget/README.md`.
+- Бэкенд собран с CPU-only PyTorch; на сервере 8 vCPU / 16 GiB RAM,
+  в работе стек занимает ~3 GiB RAM.
+
 ## Инструменты агента
 
 | tool | тип | источник данных |
