@@ -37,7 +37,7 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [toolCalls, setToolCalls] = useState<ToolCall[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
   // Стабильная сессия в localStorage = персистентная память агента (thread_id)
   useEffect(() => {
@@ -50,9 +50,10 @@ export default function ChatPage() {
   }, []);
 
   useEffect(() => {
-    // Пустой чат не прокручиваем: иначе подсказки «Например» уезжают вверх.
+    // Прокручиваем только контейнер сообщений (scrollIntoView дёргал страницу).
     if (messages.length === 0 && !busy) return;
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = messagesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
   async function send(text?: string) {
@@ -92,7 +93,7 @@ export default function ChatPage() {
           учтёт погоду и бюджет.
         </p>
 
-        <div className="messages">
+        <div className="messages" ref={messagesRef}>
           {messages.length === 0 && (
             <div className="empty">
               Например:
@@ -116,7 +117,6 @@ export default function ChatPage() {
             </div>
           ))}
           {busy && <div className="msg bot">Агент думает и вызывает инструменты…</div>}
-          <div ref={bottomRef} />
         </div>
 
         <div className="chat-input">
