@@ -29,6 +29,13 @@ def _log(tool: str, args: dict, result: str, chunks: list[dict] | None = None):
     print(f"[тул] {tool}({json.dumps(args, ensure_ascii=False)})")
 
 
+def _invalid_args(tool: str, args: dict, reason: str) -> str:
+    """Защита инструментов: некорректные аргументы не выполняем, а логируем."""
+    print(f"[guard] {tool}: {reason}")
+    _log(tool, args, f"guard: {reason}")
+    return f"Некорректные аргументы инструмента {tool}: {reason}. Исправь вызов."
+
+
 @tool
 def extract_family_profile(text: str) -> str:
     """Разбирает описание семьи (город, число взрослых, дети с возрастами
@@ -36,6 +43,12 @@ def extract_family_profile(text: str) -> str:
     впервые рассказывает о семье."""
     # Разбор делает LLM: тул принимает уже структурированный JSON из
     # structured-output шага агента; здесь — валидация и сохранение.
+    if not isinstance(text, str) or not text.strip() or len(text) > 5000:
+        return _invalid_args(
+            "extract_family_profile",
+            {"text": str(text)[:200]},
+            "text должен быть строкой до 5000 символов",
+        )
     try:
         data = json.loads(text)
         profile = FamilyProfile.model_validate(data)
@@ -64,6 +77,24 @@ def weekend_ideas_search(
     weather — 'indoor' (дом/плохая погода) или 'outdoor' (улица/хорошая
     погода), max_price — максимальная цена за ребёнка. Возвращает карточки
     с ценами и метаданными."""
+    bad = None
+    if not isinstance(query, str) or not query.strip() or len(query) > 300:
+        bad = "query должен быть непустой строкой до 300 символов"
+    elif age is not None and not (0 <= age <= 17):
+        bad = "age должен быть от 0 до 17"
+    elif weather is not None and weather not in ("indoor", "outdoor"):
+        bad = "weather должен быть indoor или outdoor"
+    elif max_price is not None and not (0 <= max_price <= 1_000_000):
+        bad = "max_price должен быть от 0 до 1 000 000"
+    elif not (1 <= top_k <= 10):
+        bad = "top_k должен быть от 1 до 10"
+    if bad:
+        return _invalid_args(
+            "weekend_ideas_search",
+            {"query": str(query)[:100], "age": age, "weather": weather, "max_price": max_price, "top_k": top_k},
+            bad,
+        )
+    query = query.strip()
     start = time.perf_counter()
     hits = search_ideas(
         query, top_k=top_k, age=age, weather=weather, max_price=max_price
@@ -121,6 +152,13 @@ def weather_forecast(city: str, days: int = 3) -> str:
     """Прогноз погоды в городе на ближайшие дни (open-meteo, бесплатные
     данные). Возвращает температуру, осадки и ветер по дням. Вызывать
     перед рекомендациями активностей на улице."""
+    if not isinstance(city, str) or not city.strip() or len(city) > 100:
+        return _invalid_args(
+            "weather_forecast", {"city": str(city)[:100], "days": days}, "city должен быть строкой до 100 символов"
+        )
+    if not (1 <= days <= 7):
+        return _invalid_args("weather_forecast", {"city": city, "days": days}, "days должен быть от 1 до 7")
+    city = city.strip()
     try:
         geo = requests.get(
             "https://geocoding-api.open-meteo.com/v1/search",
@@ -229,6 +267,11 @@ def city_web_search(query: str) -> str:
     """Поиск реальных мест и мероприятий в интернете (DuckDuckGo/Google/Bing). Вызывать,
     когда нужны конкретные адреса, сайты и расписание в городе пользователя,
     а не идеи из базы знаний."""
+    if not isinstance(query, str) or not query.strip() or len(query) > 300:
+        return _invalid_args(
+            "city_web_search", {"query": str(query)[:100]}, "query должен быть непустой строкой до 300 символов"
+        )
+    query = query.strip()
     try:
         results, source = _search_web(query)
     except Exception as e:  # noqa: BLE001 — сеть/таймаут поиска не должны ронять ход агента
@@ -262,6 +305,29 @@ def budget_calculator(
     """Считает стоимость идеи для всей семьи: взрослых × цена взрослого +
     детей × цена ребёнка. Если передан budget — сравнивает и говорит,
     влезает ли. Использовать для любых вопросов про стоимость."""
+    bad = None
+    if not (1 <= adults <= 10):
+        bad = "adults должен быть от 1 до 10"
+    elif not (0 <= children <= 10):
+        bad = "children должен быть от 0 до 10"
+    elif not (0 <= price_adult <= 1_000_000):
+        bad = "price_adult должен быть от 0 до 1 000 000"
+    elif not (0 <= price_child <= 1_000_000):
+        bad = "price_child должен быть от 0 до 1 000 000"
+    elif budget is not None and not (0 <= budget <= 100_000_000):
+        bad = "budget должен быть от 0 до 100 000 000"
+    if bad:
+        return _invalid_args(
+            "budget_calculator",
+            {
+                "adults": adults,
+                "children": children,
+                "price_adult": price_adult,
+                "price_child": price_child,
+                "budget": budget,
+            },
+            bad,
+        )
     total = adults * price_adult + children * price_child
     lines = [
         f"{adults} × {price_adult} ₽ (взрослые) + {children} × {price_child} ₽ (дети) = {total} ₽"

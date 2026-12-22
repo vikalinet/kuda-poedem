@@ -26,8 +26,9 @@ for _stream in (sys.stdout, sys.stderr):
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from langchain.messages import HumanMessage
 from langgraph.config import RunnableConfig
 from pydantic import BaseModel
@@ -37,7 +38,13 @@ load_dotenv()
 from app.agent import get_agent  # noqa: E402
 from app.eval.langfuse_dataset import langfuse_enabled, run_langfuse_experiment  # noqa: E402
 from app.eval.retrieval_eval import run_eval  # noqa: E402
+from app.guards import check_user_message  # noqa: E402
 from app.rag.store import build_index  # noqa: E402
+from app.rate_limit import (  # noqa: E402
+    RATE_LIMIT_ANSWER,
+    check_chat_rate_limit,
+    check_metrics_run_rate_limit,
+)
 from app.tools.planner_tools import TOOL_LOG  # noqa: E402
 
 
@@ -84,6 +91,33 @@ class MetricsRunRequest(BaseModel):
     k: int = 5
 
 
+def _client_ip(request: Request) -> str:
+    # X-Real-IP выставляет наш nginx; X-Forwarded-For читаем с конца
+    # (левый край может подделать клиент).
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip:
+        return real_ip.strip()
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _rate_limited_response(
+    session_id: str, retry_after: int, reason: str
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=429,
+        headers={"Retry-After": str(retry_after)},
+        content={
+            "session_id": session_id,
+            "answer": RATE_LIMIT_ANSWER,
+            "tool_calls": [],
+            "guard": {"blocked": True, "reason": reason, "retry_after": retry_after},
+        },
+    )
+
+
 def _is_broken_history_error(exc: Exception) -> bool:
     """Модель отвергает историю с assistant tool_call без tool-результата.
 
@@ -99,8 +133,24 @@ def _is_broken_history_error(exc: Exception) -> bool:
 
 
 @app.post("/chat")
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
     session_id = req.session_id or str(uuid.uuid4())
+
+    allowed, retry_after = check_chat_rate_limit(session_id, _client_ip(request))
+    if not allowed:
+        print(f"[rate-limit] /chat: сессия {session_id[:8]} превысила лимит")
+        return _rate_limited_response(session_id, retry_after, "rate_limit:chat")
+
+    guard = check_user_message(req.message)
+    if not guard.allowed:
+        print(f"[guard] запрос отклонён: {guard.reason}")
+        return {
+            "session_id": session_id,
+            "answer": guard.answer,
+            "tool_calls": [],
+            "guard": {"blocked": True, "reason": guard.reason},
+        }
+
     config = RunnableConfig(
         configurable={"thread_id": session_id},
         callbacks=get_callbacks(),
@@ -185,12 +235,17 @@ def metrics(k: int = 5):
 
 
 @app.post("/metrics/run")
-def metrics_run(req: MetricsRunRequest | None = None):
+def metrics_run(request: Request, req: MetricsRunRequest | None = None):
     """Считает метрики и выгружает датасет + experiment в Langfuse.
 
     Без LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY возвращает метрики
     со статусом langfuse=skipped.
     """
+    allowed, retry_after = check_metrics_run_rate_limit(_client_ip(request))
+    if not allowed:
+        print("[rate-limit] /metrics/run: превышен лимит")
+        return _rate_limited_response("", retry_after, "rate_limit:metrics_run")
+
     k = (req or MetricsRunRequest()).k
     payload = _metrics_payload(k)
 

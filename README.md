@@ -83,6 +83,25 @@ UI-стиль — **«Нео-море» (15)**: диагональный спл�
 шрифт Nunito (`frontend/app/fonts/`), коралловые кнопки с тёмным текстом.
 Все варианты стилей — в `branding/styles.html` и `branding/styles-more.html`.
 
+## Защита агента и лимиты запросов
+
+- **`backend/app/guards.py`**: до вызова LLM отсекает prompt-injection (попытки
+  сменить роль/раскрыть системный промпт) и явно посторонние темы (код,
+  математика, анекдоты, политика, переводы и т.п.); лимит сообщения — 2000
+  символов. Заблокированный запрос не попадает в память и не тратит GigaChat.
+- **Валидация аргументов тулов**: длина/диапазоны для всех 5 инструментов;
+  некорректный вызов не выполняется и пишется в `TOOL_LOG` с префиксом
+  `guard: ...` (видно в UI и `/trace`).
+- **Лимиты запросов** (sliding window, `backend/app/rate_limit.py`):
+  `/chat` — 12 запросов/мин на сессию и 30/мин на IP; `/metrics/run` — 3/мин
+  на IP. Настраивается через `RATE_LIMIT_*` (`RATE_LIMIT_WINDOW_SECONDS`,
+  `RATE_LIMIT_CHAT_SESSION`, `RATE_LIMIT_CHAT_IP`,
+  `RATE_LIMIT_METRICS_RUN_IP`). При превышении — `429` с JSON `{"answer": ...}`.
+- **nginx** (`beget/nginx/poidem-poedem.conf`): по IP — 10 запросов/мин на
+  `/api/chat` (burst 8) и 3/мин на `/api/metrics/run`, ответ `429` в JSON.
+- Тесты: `backend/tests/test_guards.py`, `backend/tests/test_rate_limit.py`
+  (всего 23 passed).
+
 ## Прод на Beget
 
 - Приложение: **https://poidem-poedem.kalinet.tech**
