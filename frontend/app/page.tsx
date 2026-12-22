@@ -37,6 +37,7 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [toolCalls, setToolCalls] = useState<ToolCall[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
 
   // Стабильная сессия в localStorage = персистентная память агента (thread_id)
@@ -48,6 +49,38 @@ export default function ChatPage() {
     }
     setSessionId(sid);
   }, []);
+
+  // Восстанавливаем отображаемую историю чата и панель тулов после перехода
+  // между вкладками (чат размонтируется) или перезагрузки страницы.
+  useEffect(() => {
+    if (!sessionId) return;
+    try {
+      const raw = localStorage.getItem(`planner_history_${sessionId}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as { messages?: Msg[]; toolCalls?: ToolCall[] };
+        if (Array.isArray(saved.messages)) setMessages(saved.messages);
+        if (Array.isArray(saved.toolCalls)) setToolCalls(saved.toolCalls);
+      }
+    } catch {
+      // повреждённое/недоступное localStorage — просто начинаем с пустого чата
+    }
+    setRestored(true);
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (!sessionId || !restored) return;
+    try {
+      localStorage.setItem(
+        `planner_history_${sessionId}`,
+        JSON.stringify({
+          messages: messages.slice(-200),
+          toolCalls: toolCalls.slice(0, 100),
+        }),
+      );
+    } catch {
+      // квота localStorage не критична для работы чата
+    }
+  }, [sessionId, restored, messages, toolCalls]);
 
   useEffect(() => {
     // Прокручиваем только контейнер сообщений (scrollIntoView дёргал страницу).
