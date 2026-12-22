@@ -16,7 +16,8 @@
 | `postgres` / `clickhouse` / `minio` / `redis` / `langfuse-worker` | Langfuse v4 | только внутри |
 
 Секреты и ключи — только в `/opt/poidem-poedem/beget/.env` (chmod 600, вне git).
-Логин Langfuse и basic-auth: пользователь `admin` / `vikalinet@mail.ru`,
+Логин Langfuse и basic-auth: пользователь `admin`;
+логин Langfuse — значение `LANGFUSE_ADMIN_EMAIL` из `.env`,
 пароль — `LANGFUSE_ADMIN_PASSWORD` в этом `.env`; хэш basic-auth лежит в
 `/opt/proxy/certs/htpasswd-langfuse` (chmod 644, иначе nginx не прочитает).
 
