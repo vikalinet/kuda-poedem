@@ -193,13 +193,15 @@ h1 {
 .chat-panel {
   display: flex;
   flex-direction: column;
-  height: 70vh;
+  height: calc(100vh - 104px);
   min-height: 420px;
 }
 
 .messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 12px 4px;
   display: flex;
   flex-direction: column;
@@ -299,6 +301,32 @@ h1 {
 }
 
 /* --- панель тулов --- */
+.tools-panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 104px);
+  max-height: calc(100vh - 104px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+@supports (height: 100dvh) {
+  .chat-panel,
+  .tools-panel {
+    height: calc(100dvh - 104px);
+    max-height: calc(100dvh - 104px);
+  }
+}
+
+@media (min-width: 821px) {
+  .tools-panel {
+    position: sticky;
+    top: 84px;
+  }
+}
+
 .tools-panel h2 {
   font-size: 16px;
   font-weight: 900;
@@ -306,6 +334,7 @@ h1 {
   letter-spacing: 0.02em;
   margin: 0 0 12px;
   color: var(--navy);
+  flex: none;
 }
 
 .tool-call {
@@ -468,4 +497,23 @@ code {
 .miss {
   color: var(--warn);
   font-weight: 900;
+}
+
+@media (max-width: 820px) {
+  .chat-panel {
+    height: 70vh;
+    min-height: 420px;
+  }
+
+  .tools-panel {
+    height: auto;
+    min-height: 140px;
+    max-height: calc(100vh - 104px);
+  }
+
+  @supports (height: 100dvh) {
+    .tools-panel {
+      max-height: calc(100dvh - 104px);
+    }
+  }
 }
