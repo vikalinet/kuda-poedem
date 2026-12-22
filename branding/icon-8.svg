@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — Пин-семья">
-  <rect width="128" height="128" rx="32" fill="#FF6B4A"/>
-  <path d="M64 20c-18.5 0-33.5 14.8-33.5 33C30.5 76 64 106 64 106s33.5-30 33.5-53C97.5 34.8 82.5 20 64 20z" fill="#FFF6E5"/>
-  <circle cx="55" cy="54" r="9" fill="#17324D"/>
-  <circle cx="75" cy="60" r="6" fill="#0F7C8C"/>
-  <path d="M48 72c7 3 14 3 21 1" fill="none" stroke="#17324D" stroke-width="4" stroke-linecap="round"/>
-</svg>

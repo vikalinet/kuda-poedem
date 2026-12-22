@@ -14,3 +14,4 @@ artifacts/
 *.tsbuildinfo
 backend.log
 frontend.log
+AGENTS.md

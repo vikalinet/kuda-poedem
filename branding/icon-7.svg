@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — монограмма К-стикер">
-  <rect width="128" height="128" rx="32" fill="#FFCB45"/>
-  <path d="M48 39v56M88 41 54 65M54 69 90 91" fill="none" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round"/>
-  <path d="M42 32v56M82 34 48 60M48 64 84 88" fill="none" stroke="#17324D" stroke-width="11" stroke-linecap="round"/>
-  <circle cx="82" cy="34" r="4.5" fill="#FFF6E5"/>
-  <circle cx="84" cy="88" r="4.5" fill="#FFF6E5"/>
-</svg>

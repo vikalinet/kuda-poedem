@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — солнце и дорога">
-  <rect width="128" height="128" rx="32" fill="#0F7C8C"/>
-  <circle cx="86" cy="36" r="19" fill="#FFD15C"/>
-  <path d="M14 100c20-15 38-13 54 2 15 14 32 12 46-5" fill="none" stroke="#FFF6E5" stroke-width="10" stroke-linecap="round"/>
-  <path d="M23 92c17-10 31-8 45 3 14 12 28 10 40-3" fill="none" stroke="#FF6B4A" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 8"/>
-</svg>

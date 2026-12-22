@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — монограмма К-рассвет">
-  <rect width="128" height="128" rx="32" fill="#FFF3D6"/>
-  <path d="M44 34v60" fill="none" stroke="#17324D" stroke-width="11" stroke-linecap="round"/>
-  <path d="M86 37 50 62" fill="none" stroke="#FF8A3D" stroke-width="11" stroke-linecap="round"/>
-  <path d="M50 66 88 93" fill="none" stroke="#0F7C8C" stroke-width="11" stroke-linecap="round"/>
-  <circle cx="86" cy="37" r="5.5" fill="#17324D"/>
-  <circle cx="88" cy="93" r="5.5" fill="#17324D"/>
-</svg>

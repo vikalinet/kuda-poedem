@@ -1,4 +1,4 @@
-"""Выгрузка трейсов, датасета и experiment из Langfuse в artifacts/ (для сдачи).
+"""Выгрузка трейсов, датасета и experiment из Langfuse в artifacts/.
 
 Читает LANGFUSE_HOST / LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY из backend/.env.
 Langfuse v4 (events-only): трейсы и наблюдения читаются через /api/public/v2/observations

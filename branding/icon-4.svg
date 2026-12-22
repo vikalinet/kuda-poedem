@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Куда пойдём-поедем — компас">
-  <rect width="128" height="128" rx="32" fill="#FF6B4A"/>
-  <circle cx="64" cy="64" r="38" fill="#FFF8EA"/>
-  <path d="M64 28l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#17324D"/>
-  <circle cx="64" cy="64" r="9" fill="#FFCB45"/>
-</svg>

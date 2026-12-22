@@ -92,7 +92,7 @@ class MetricsRunRequest(BaseModel):
 
 
 def _client_ip(request: Request) -> str:
-    # X-Real-IP выставляет наш nginx; X-Forwarded-For читаем с конца
+    # X-Real-IP выставляет nginx; X-Forwarded-For читаем с конца
     # (левый край может подделать клиент).
     real_ip = request.headers.get("x-real-ip")
     if real_ip:

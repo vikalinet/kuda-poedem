@@ -1,7 +1,7 @@
 """Прогон демо-сценария из 8 реплик через POST /chat.
 
-Сохраняет ответы (answer, tool_calls) в artifacts/demo_script.json — выгрузка
-для сдачи. Сессия одна, чтобы проверить память диалога.
+Сохраняет ответы (answer, tool_calls) в artifacts/demo_script.json.
+Сессия одна, чтобы проверить память диалога.
 
 Запуск (бэкенд уже поднят на :8000):
     python scripts/run_demo.py
