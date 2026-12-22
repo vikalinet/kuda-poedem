@@ -2,6 +2,7 @@
 логирование вызова и найденных чанков, безопасные внешние запросы."""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import time
@@ -150,7 +151,6 @@ def weather_forecast(city: str, days: int = 3) -> str:
         )
 
     WEEKDAYS = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
-    import datetime as dt
 
     lines = []
     for i, date in enumerate(forecast["time"]):

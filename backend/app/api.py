@@ -35,6 +35,8 @@ from pydantic import BaseModel
 load_dotenv()
 
 from app.agent import get_agent  # noqa: E402
+from app.eval.langfuse_dataset import langfuse_enabled, run_langfuse_experiment  # noqa: E402
+from app.eval.retrieval_eval import run_eval  # noqa: E402
 from app.rag.store import build_index  # noqa: E402
 from app.tools.planner_tools import TOOL_LOG  # noqa: E402
 
@@ -62,9 +64,8 @@ _CALLBACKS = None
 def get_callbacks():
     global _CALLBACKS
     if _CALLBACKS is None:
-        import os
-
         if os.environ.get("LANGFUSE_PUBLIC_KEY"):
+            # Langfuse опционален: импорт только если трейсинг реально включён.
             from langfuse.langchain import CallbackHandler
 
             _CALLBACKS = [CallbackHandler()]
@@ -108,6 +109,7 @@ def chat(req: ChatRequest):
     ctx = contextlib.nullcontext()
     if os.environ.get("LANGFUSE_PUBLIC_KEY"):
         try:
+            # Langfuse опционален: импортируем только при включённом трейсинге.
             from langfuse import propagate_attributes
 
             ctx = propagate_attributes(
@@ -161,8 +163,6 @@ def trace():
 
 
 def _metrics_payload(k: int) -> dict:
-    from app.eval.retrieval_eval import run_eval
-
     r = run_eval(k=k)
     # В rows метрики названы hit@{k} / precision@{k}; фронт читает hit / precision
     rows = [
@@ -193,8 +193,6 @@ def metrics_run(req: MetricsRunRequest | None = None):
     """
     k = (req or MetricsRunRequest()).k
     payload = _metrics_payload(k)
-
-    from app.eval.langfuse_dataset import langfuse_enabled, run_langfuse_experiment
 
     if not langfuse_enabled():
         payload["langfuse"] = {
