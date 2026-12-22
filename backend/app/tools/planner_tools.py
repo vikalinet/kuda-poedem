@@ -27,6 +27,11 @@ def _log(tool: str, args: dict, result: str, chunks: list[dict] | None = None):
     }
     TOOL_LOG.append(entry)
     print(f"[тул] {tool}({json.dumps(args, ensure_ascii=False)})")
+    if chunks:
+        preview = "; ".join(
+            f"#{c.get('id')} {c.get('score')} {c.get('title', '')}" for c in chunks[:5]
+        )
+        print(f"[чанки] {tool}: {preview}")
 
 
 def _invalid_args(tool: str, args: dict, reason: str) -> str:
