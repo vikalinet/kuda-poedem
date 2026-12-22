@@ -71,7 +71,7 @@ export default function MetricsPage() {
   }, []);
 
   return (
-    <div>
+    <div className="page-fill">
       <h1>Метрики векторного поиска</h1>
       <p className="subtitle">
         Прогон eval-датасета (25 вопросов с gold-карточками) против базы идей:
@@ -111,7 +111,7 @@ export default function MetricsPage() {
             </div>
           </div>
 
-          <div className="card">
+          <div className="card table-card">
             <table>
               <thead>
                 <tr>

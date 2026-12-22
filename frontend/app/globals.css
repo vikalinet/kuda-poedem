@@ -122,6 +122,37 @@ a:hover {
   padding: 20px 16px;
 }
 
+/* Страницы с таблицами (/trace, /metrics): высота по экрану, скролл внутри карточки. */
+.page-fill {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 106px);
+  height: calc(100dvh - 106px);
+  min-height: 0;
+}
+
+.page-fill > *:not(.table-card) {
+  flex: 0 0 auto;
+}
+
+.page-fill .table-card {
+  flex: 1 1 auto;
+  min-height: 220px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.page-fill .table-card table {
+  min-width: 620px;
+}
+
+.page-fill .table-card th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .card {
   background: var(--card);
   border: 3px solid var(--navy);
@@ -502,6 +533,12 @@ code {
 @media (max-width: 720px) {
   .container {
     padding: 16px 12px 20px;
+  }
+
+  .page-fill .table-card {
+    max-height: none;
+    min-height: 110px;
+    overflow: auto;
   }
 
   .chat-panel {

@@ -34,14 +34,14 @@ export default function TracePage() {
   }, [load]);
 
   return (
-    <div>
+    <div className="page-fill">
       <h1>Лог вызовов инструментов</h1>
       <p className="subtitle">
         Журнал с момента запуска бэкенда. Это то, что логирует middleware
         <code>@wrap_tool_call</code> — видно, какой инструмент выбрал агент.
       </p>
       {error && <p className="miss">{error}</p>}
-      <div className="card">
+      <div className="card table-card">
         {calls.length === 0 && <p className="empty">Пока пусто — напишите что-нибудь в чат.</p>}
         {calls.length > 0 && (
           <table>
